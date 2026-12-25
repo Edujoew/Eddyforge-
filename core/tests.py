@@ -2,9 +2,10 @@ from datetime import timedelta
 from io import StringIO
 
 from django.contrib.auth import get_user_model
+from django.core.exceptions import PermissionDenied
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.test import TestCase, override_settings
+from django.test import RequestFactory, TestCase, override_settings
 from django.utils import timezone
 
 from .models import (
@@ -19,6 +20,7 @@ from .models import (
     Service,
     SharedLink,
 )
+from .views import portal_dashboard
 
 
 class PublicPagesTests(TestCase):
@@ -133,10 +135,32 @@ class PublicPagesTests(TestCase):
             with self.subTest(expected=expected):
                 self.assertContains(response, expected, status_code=200)
 
-    def test_main_navigation_links_to_protected_django_admin(self):
+    def test_main_navigation_hides_admin_entry_points_from_non_staff(self):
+        response = self.client.get("/")
+        self.assertNotContains(response, 'href="/admin/"')
+        self.assertNotContains(response, 'href="/admin-panel/login/"')
+        admin_response = self.client.get("/admin/")
+        self.assertEqual(admin_response.status_code, 302)
+        self.assertEqual(admin_response["Location"], "/admin/login/?next=/admin/")
+
+        regular_user = get_user_model().objects.create_user(
+            username="regular-navigation-user",
+            password="safe-test-password",
+        )
+        self.client.force_login(regular_user)
+        response = self.client.get("/")
+        self.assertNotContains(response, 'href="/admin/"')
+        self.assertNotContains(response, 'href="/admin-panel/login/"')
+
+        staff_user = get_user_model().objects.create_user(
+            username="staff-navigation-user",
+            password="safe-test-password",
+            is_staff=True,
+        )
+        self.client.force_login(staff_user)
         response = self.client.get("/")
         self.assertContains(response, 'href="/admin/"')
-        self.assertEqual(self.client.get("/admin/").status_code, 302)
+        self.assertContains(response, 'href="/admin-panel/login/"')
 
     def test_resume_uses_published_database_projects(self):
         response = self.client.get("/resume/")
@@ -211,9 +235,24 @@ class ClientPortalTests(TestCase):
             "/portal/login/",
             {"username": "client", "password": "safe-test-password"},
         )
-        self.assertRedirects(response, "/portal/")
+        self.assertRedirects(response, "/portal/", fetch_redirect_response=False)
+        self.assertEqual(self.client.get("/portal/").status_code, 403)
+
+        self.client.force_login(self.staff_user)
         self.assertContains(self.client.get("/portal/"), "Private project")
-        self.assertNotContains(self.client.get("/portal/"), "Another private project")
+
+    def test_inactive_staff_cannot_open_portal_dashboard(self):
+        inactive_staff = get_user_model().objects.create_user(
+            username="inactive-staff",
+            password="safe-test-password",
+            is_active=False,
+            is_staff=True,
+        )
+        request = RequestFactory().get("/portal/")
+        request.user = inactive_staff
+
+        with self.assertRaises(PermissionDenied):
+            portal_dashboard(request)
 
     def test_client_cannot_view_another_clients_project(self):
         self.client.force_login(self.client_user)
@@ -230,10 +269,37 @@ class ClientPortalTests(TestCase):
     def test_legacy_admin_panel_is_staff_only(self):
         anonymous_response = self.client.get("/admin-panel/")
         self.assertEqual(anonymous_response.status_code, 302)
+        self.assertEqual(
+            anonymous_response["Location"],
+            "/admin-panel/login/?next=/admin-panel/",
+        )
         self.client.force_login(self.client_user)
         self.assertNotEqual(self.client.get("/admin-panel/").status_code, 200)
         self.client.force_login(self.staff_user)
         self.assertEqual(self.client.get("/admin-panel/").status_code, 200)
+
+    def test_admin_panel_login_accepts_staff_and_returns_to_panel(self):
+        response = self.client.post(
+            "/admin-panel/login/",
+            {"username": "staff", "password": "safe-test-password"},
+        )
+        self.assertRedirects(response, "/admin-panel/")
+        self.assertEqual(self.client.get("/admin-panel/").status_code, 200)
+
+    def test_admin_panel_login_rejects_non_staff_users(self):
+        response = self.client.post(
+            "/admin-panel/login/",
+            {"username": "client", "password": "safe-test-password"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.wsgi_request.user.is_authenticated)
+
+    def test_admin_panel_logout_uses_its_own_route(self):
+        self.client.force_login(self.staff_user)
+        self.assertEqual(self.client.get("/admin-panel/logout/").status_code, 405)
+        response = self.client.post("/admin-panel/logout/")
+        self.assertRedirects(response, "/admin-panel/login/")
+        self.assertNotIn("_auth_user_id", self.client.session)
 
     def test_logout_uses_post_and_clears_authentication(self):
         self.client.force_login(self.client_user)
@@ -257,7 +323,7 @@ class ClientPortalTests(TestCase):
                 "new_password2": "new-safe-test-password-123",
             },
         )
-        self.assertRedirects(response, "/portal/")
+        self.assertRedirects(response, "/portal/", fetch_redirect_response=False)
         self.client.logout()
         self.assertTrue(
             get_user_model().objects.get(pk=self.client_user.pk).check_password(

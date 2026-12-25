@@ -11,8 +11,10 @@
 <section class="portal-section">
   <div class="container-c">
     <div class="portal-actions">
-      <a class="project-card-action" href="{% url 'core:portal_dashboard' %}">← All projects</a>
-      <a class="project-card-action" href="{% url 'core:portal_password_change' %}">Change password</a>
+      {% if user.is_authenticated and user.is_staff %}
+        <a class="project-card-action" href="{% url 'core:portal_dashboard' %}">← All projects</a>
+        <a class="project-card-action" href="{% url 'core:portal_password_change' %}">Change password</a>
+      {% endif %}
     </div>
 
     <div class="portal-detail-grid">

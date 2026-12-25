@@ -324,7 +324,10 @@
       <li><a href="{% url 'core:projects' %}">Projects</a></li>
       <li><a href="/blog/">Blog</a></li>
       <li><a href="{% url 'core:contact' %}">Contact</a></li>
-      <li><a href="{% url 'core:admin_page' %}" style="color:var(--cyan);display:inline-flex;align-items:center;gap:4px;"><i class="bi bi-shield-lock" aria-hidden="true"></i> Admin</a></li>
+      {% if user.is_authenticated and user.is_staff %}
+        <li><a href="/admin/" style="color:var(--cyan);display:inline-flex;align-items:center;gap:4px;"><i class="bi bi-shield-lock" aria-hidden="true"></i> Django Admin</a></li>
+        <li><a href="{% url 'core:admin_panel_login' %}" style="color:var(--cyan);display:inline-flex;align-items:center;gap:4px;"><i class="bi bi-shield-lock" aria-hidden="true"></i> Admin Panel</a></li>
+      {% endif %}
       <li><a href="/start/" class="nav-cta">Start a project</a></li>
     </ul>
   </nav>

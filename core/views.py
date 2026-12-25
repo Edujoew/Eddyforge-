@@ -8,7 +8,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import HttpResponse
@@ -109,7 +109,7 @@ def contact(request):
     return render(request, "core/contact.html", {**page_data, "form_data": {}})
 
 
-@staff_member_required
+@staff_member_required(login_url="core:admin_panel_login")
 def admin_page(request):
     db_projects = Project.objects.all().order_by("display_order", "-id")
     db_services = Service.objects.all().order_by("display_order", "-id")
@@ -149,18 +149,14 @@ def login(request):
 
 @login_required
 def portal_dashboard(request):
-    if request.user.is_staff:
-        client_projects = ClientProject.objects.prefetch_related("milestones").all()
-        contact_messages = ContactMessage.objects.order_by("-created_at")[:10]
-        recent_posts = Post.objects.order_by("-created_at")[:10]
-        lab_experiments = LabExperiment.objects.order_by("-created_at")
-        services_list = Service.objects.all()
-    else:
-        client_projects = request.user.client_projects.prefetch_related("milestones")
-        contact_messages = []
-        recent_posts = []
-        lab_experiments = []
-        services_list = []
+    if not request.user.is_active or not request.user.is_staff:
+        raise PermissionDenied
+
+    client_projects = ClientProject.objects.prefetch_related("milestones").all()
+    contact_messages = ContactMessage.objects.order_by("-created_at")[:10]
+    recent_posts = Post.objects.order_by("-created_at")[:10]
+    lab_experiments = LabExperiment.objects.order_by("display_order", "-id")
+    services_list = Service.objects.all()
 
     return render(
         request,

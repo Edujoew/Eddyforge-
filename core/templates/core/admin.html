@@ -273,6 +273,7 @@
   </style>
 </head>
 <body>
+{% if user.is_authenticated and user.is_staff %}
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 <div class="admin-wrap">
@@ -309,10 +310,12 @@
         <div class="admin-badge-dot"></div>
         <div class="admin-badge-text"><span>{{ request.user.username }}</span><small>Staff · Full Access</small></div>
       </div>
-      <form method="post" action="{% url 'core:portal_logout' %}">
-        {% csrf_token %}
-        <button class="logout-btn" type="submit"><i class="bi bi-box-arrow-left"></i> Sign Out</button>
-      </form>
+      {% if user.is_authenticated and user.is_staff %}
+        <form method="post" action="{% url 'core:admin_panel_logout' %}">
+          {% csrf_token %}
+          <button class="logout-btn" type="submit"><i class="bi bi-box-arrow-left"></i> Sign Out</button>
+        </form>
+      {% endif %}
     </div>
   </aside>
 
@@ -566,5 +569,6 @@
     document.getElementById('sidebarOverlay').classList.remove('show');
   });
 </script>
+{% endif %}
 </body>
 </html>

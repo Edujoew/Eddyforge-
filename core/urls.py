@@ -1,4 +1,5 @@
 from django.urls import path
+from django.contrib.admin.forms import AdminAuthenticationForm
 from django.contrib.auth.views import LoginView, LogoutView, PasswordChangeView
 from django.urls import reverse_lazy
 
@@ -13,8 +14,21 @@ urlpatterns = [
     path("robots.txt", views.robots_txt, name="robots"),
     path("about/", views.about, name="about"),
     path("contact/", views.contact, name="contact"),
-    path("admin-panel/", views.admin_page, name="admin"),
-    path('admin-panel/', views.admin_page, name='admin_page'),
+    path(
+        "admin-panel/login/",
+        LoginView.as_view(
+            template_name="core/login.html",
+            form_class=AdminAuthenticationForm,
+            next_page=reverse_lazy("core:admin_page"),
+        ),
+        name="admin_panel_login",
+    ),
+    path("admin-panel/", views.admin_page, name="admin_page"),
+    path(
+        "admin-panel/logout/",
+        LogoutView.as_view(next_page=reverse_lazy("core:admin_panel_login")),
+        name="admin_panel_logout",
+    ),
     path("login/", views.login, name="login"),
     path(
         "portal/login/",
