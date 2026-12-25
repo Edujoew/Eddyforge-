@@ -26,13 +26,13 @@
             <p style="color:var(--muted);font-size:.97rem;line-height:1.85;margin-bottom:40px;">Whether you have a fully scoped project or just an idea you want to explore — reach out. I read every message and respond with a thoughtful reply.</p>
             <p class="bigger-project-link"><a href="{% url 'core:start' %}">Have a bigger project? Start here <i class="bi bi-arrow-right" aria-hidden="true"></i></a></p>
 
-            <a href="mailto:eddytech451@gmail.com" data-cms="profile.email" data-cms-attr="href" data-cms-prefix="mailto:" style="display:flex;align-items:center;gap:16px;margin-bottom:20px;text-decoration:none;color:var(--text);transition:color .2s;" onmouseover="this.style.color='var(--cyan)'" onmouseout="this.style.color='var(--text)'">
+            <a href="mailto:johnteedushiks247@gmail.com" data-cms="profile.email" data-cms-attr="href" data-cms-prefix="mailto:" style="display:flex;align-items:center;gap:16px;margin-bottom:20px;text-decoration:none;color:var(--text);transition:color .2s;" onmouseover="this.style.color='var(--cyan)'" onmouseout="this.style.color='var(--text)'">
               <div style="width:48px;height:48px;border-radius:12px;border:1px solid var(--border);background:var(--bg-card);display:grid;place-items:center;font-size:1.2rem;color:var(--cyan);flex-shrink:0;transition:border-color .2s,background .2s;">
                 <i class="bi bi-envelope"></i>
               </div>
               <div>
                 <div style="font-family:var(--mono);font-size:.68rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px;">Email</div>
-                <div style="font-size:.97rem;font-weight:500;" data-cms="profile.email">eddytech451@gmail.com</div>
+                <div style="font-size:.97rem;font-weight:500;" data-cms="profile.email">johnteedushiks247@gmail.com</div>
               </div>
             </a>
 
@@ -46,17 +46,17 @@
               </div>
             </a>
 
-            <a href="https://github.com/edujoew" target="_blank" data-cms="profile.github" data-cms-attr="href" style="display:flex;align-items:center;gap:16px;margin-bottom:20px;text-decoration:none;color:var(--text);transition:color .2s;" onmouseover="this.style.color='var(--cyan)'" onmouseout="this.style.color='var(--text)'">
+            <a href="https://github.com/Edujoew" target="_blank" rel="noopener" data-cms="profile.github" data-cms-attr="href" style="display:flex;align-items:center;gap:16px;margin-bottom:20px;text-decoration:none;color:var(--text);transition:color .2s;" onmouseover="this.style.color='var(--cyan)'" onmouseout="this.style.color='var(--text)'">
               <div style="width:48px;height:48px;border-radius:12px;border:1px solid var(--border);background:var(--bg-card);display:grid;place-items:center;font-size:1.2rem;color:var(--cyan);flex-shrink:0;">
                 <i class="bi bi-github"></i>
               </div>
               <div>
                 <div style="font-family:var(--mono);font-size:.68rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px;">GitHub</div>
-                <div style="font-size:.97rem;font-weight:500;">github.com/edujoew</div>
+                <div style="font-size:.97rem;font-weight:500;">github.com/Edujoew</div>
               </div>
             </a>
 
-            <a href="https://linkedin.com/in/Johnny-Edwards" target="_blank" data-cms="profile.linkedin" data-cms-attr="href" style="display:flex;align-items:center;gap:16px;margin-bottom:40px;text-decoration:none;color:var(--text);transition:color .2s;" onmouseover="this.style.color='var(--cyan)'" onmouseout="this.style.color='var(--text)'">
+            <a href="https://linkedin.com/in/Johnny-Edwards" target="_blank" rel="noopener" data-cms="profile.linkedin" data-cms-attr="href" style="display:flex;align-items:center;gap:16px;margin-bottom:40px;text-decoration:none;color:var(--text);transition:color .2s;" onmouseover="this.style.color='var(--cyan)'" onmouseout="this.style.color='var(--text)'">
               <div style="width:48px;height:48px;border-radius:12px;border:1px solid var(--border);background:var(--bg-card);display:grid;place-items:center;font-size:1.2rem;color:var(--cyan);flex-shrink:0;">
                 <i class="bi bi-linkedin"></i>
               </div>
@@ -80,9 +80,11 @@
               <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--gold));"></div>
               <div style="font-family:var(--display);font-weight:800;font-size:1.2rem;color:#fff;margin-bottom:28px;">Send a Message</div>
               {% if messages %}
-                <div role="status" aria-live="polite" style="margin-bottom:20px;">
+                <div role="status" aria-live="polite" style="margin-bottom:20px;display:grid;gap:10px;">
                   {% for message in messages %}
-                    <p class="form-label-c" style="color:{% if message.tags == 'success' %}var(--cyan){% else %}#ff6b6b{% endif %};">{{ message }}</p>
+                    <div style="padding:12px 14px;border-radius:8px;border:1px solid {% if 'success' in message.tags %}rgba(0,214,255,.45){% elif 'warning' in message.tags %}rgba(255,179,0,.45){% else %}rgba(255,107,107,.45){% endif %};background:{% if 'success' in message.tags %}rgba(0,214,255,.08){% elif 'warning' in message.tags %}rgba(255,179,0,.08){% else %}rgba(255,107,107,.08){% endif %};color:{% if 'success' in message.tags %}var(--cyan){% elif 'warning' in message.tags %}var(--gold){% else %}#ff6b6b{% endif %};font-size:.92rem;">
+                      {{ message }}
+                    </div>
                   {% endfor %}
                 </div>
               {% endif %}

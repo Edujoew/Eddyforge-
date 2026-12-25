@@ -15,6 +15,7 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
 from django.utils import timezone
+from django.core.mail import EmailMessage, send_mail
 
 from .data.uses import USE_GROUPS
 from .forms import ProjectInquiryForm, project_type_for_service
@@ -78,6 +79,10 @@ def about(request):
     )
 
 
+from django.conf import settings
+from django.core.mail import EmailMessage
+
+
 def contact(request):
     page_data = page_context(
         request,
@@ -103,11 +108,44 @@ def contact(request):
             )
 
         contact_message.save()
-        messages.success(request, "Your message has been sent successfully.")
+
+        recipient = getattr(settings, "CONTACT_EMAIL", "") or "johnteedushiks247@gmail.com"
+        sender = (
+            getattr(settings, "DEFAULT_FROM_EMAIL", "")
+            or getattr(settings, "EMAIL_HOST_USER", "")
+            or recipient
+        )
+        full_name = f"{contact_message.first_name} {contact_message.last_name}".strip() or "Visitor"
+        subject = f"[Eddyforge Contact] {contact_message.service_needed or 'Inquiry'} — {full_name}"
+        body = (
+            f"Name: {full_name}\n"
+            f"Email: {contact_message.email}\n"
+            f"Service Needed: {contact_message.service_needed or 'Not specified'}\n\n"
+            f"Project Brief:\n{contact_message.project_brief}\n"
+        )
+
+        try:
+            email = EmailMessage(
+                subject=subject,
+                body=body,
+                from_email=sender,
+                to=[recipient],
+                reply_to=[contact_message.email] if contact_message.email else None,
+            )
+            email.send(fail_silently=False)
+            messages.success(
+                request,
+                "Your email is sent — please wait for a response.",
+            )
+        except Exception:
+            messages.warning(
+                request,
+                "Your message was saved, but email delivery is delayed. Please wait for a response or reach out on WhatsApp.",
+            )
+
         return redirect("core:contact")
 
     return render(request, "core/contact.html", {**page_data, "form_data": {}})
-
 
 @staff_member_required(login_url="core:admin_panel_login")
 def admin_page(request):

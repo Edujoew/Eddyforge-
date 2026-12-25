@@ -35,9 +35,25 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
 BOOKING_URL = os.environ.get("BOOKING_URL", "").strip()
-CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "eddytech451@gmail.com").strip()
+CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "johnteedushiks247@gmail.com").strip()
 RESPONSE_TIME_TEXT = os.environ.get("RESPONSE_TIME_TEXT", "within 1-2 business days").strip()
 RESUME_PDF = os.environ.get("RESUME_PDF", "resume.pdf").strip()
+
+# EMAIL / SMTP CONFIGURATION
+EMAIL_BACKEND = os.environ.get(
+    "EMAIL_BACKEND",
+    "django.core.mail.backends.smtp.EmailBackend",
+)
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "smtp.gmail.com").strip()
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "True").lower() in ("1", "true", "yes")
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "").strip()
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "").strip()
+DEFAULT_FROM_EMAIL = os.environ.get(
+    "DEFAULT_FROM_EMAIL",
+    f"Eddyforge <{CONTACT_EMAIL}>",
+).strip()
+EMAIL_TIMEOUT = int(os.environ.get("EMAIL_TIMEOUT", "15"))
 
 INSTALLED_APPS = [
     "django.contrib.admin",
