@@ -113,10 +113,6 @@
       transform: scale(1.1);
       box-shadow: 0 6px 24px rgba(56,189,248,0.6);
     }
-    .side-menu-toggle:hover {
-      transform: scale(1.08);
-      border-color: var(--cyan);
-    }
     .side-menu-dropdown {
       position: absolute;
       right: 0;
@@ -169,11 +165,11 @@
 
     /* ===== NAVBAR ===== */
     .nav-wrap{
-      position:sticky; top:0; z-index:100;
+      position:sticky; top:0; z-index:220;
       display:flex; align-items:center; justify-content:space-between;
       padding:0 2rem;
       height:60px;
-      background:rgba(10,14,20,0.85);
+      background:rgba(10,14,20,0.92);
       backdrop-filter:blur(14px);
       -webkit-backdrop-filter:blur(14px);
       border-bottom:1px solid var(--border);
@@ -245,23 +241,42 @@
     .nav-toggle:hover{ color:var(--text); border-color:var(--cyan); }
 
     @media (max-width:900px){
-      .nav-toggle{ display:block; }
+      .nav-toggle{ display:inline-flex; align-items:center; justify-content:center; }
       .nav-links{
         position:fixed;
         top:60px; left:0; right:0;
+        max-height:calc(100vh - 60px);
+        overflow-y:auto;
         background:var(--bg-surface);
         border-bottom:1px solid var(--border);
         flex-direction:column;
         align-items:flex-start;
         padding:1rem 1.5rem 1.4rem;
-        gap:0.15rem;
-        display:none;
-        z-index:99;
+        gap:0.25rem;
+        display:none !important;
+        z-index:250;
+        box-shadow:0 16px 36px rgba(0,0,0,0.65);
       }
-      .nav-links.open{ display:flex; }
+      .nav-links.open{
+        display:flex !important;
+        opacity:1 !important;
+        visibility:visible !important;
+        transform:none !important;
+      }
       .nav-links li{ width:100%; }
-      .nav-links li a{ display:block; width:100%; }
-      .nav-links li a.nav-cta{ margin-left:0; margin-top:0.5rem; display:inline-block; width:auto; }
+      .nav-links li a{
+        display:block;
+        width:100%;
+        padding:0.65rem 0.85rem;
+        color:var(--text);
+      }
+      .nav-links li a.nav-cta{
+        margin-left:0;
+        margin-top:0.5rem;
+        display:inline-flex;
+        width:auto;
+        color:#0a0e14;
+      }
     }
 
     /* ===== FOOTER (Cleaned up) ===== */
@@ -345,28 +360,53 @@
   <script src="{% static 'core/nav.js' %}"></script>
   <script src="{% static 'core/pages.js' %}"></script>
   <script>
-    const toggle = document.getElementById('navToggle');
-    const links = document.getElementById('navLinks');
-    if(toggle && links){
-      toggle.addEventListener('click', function(){
-        const open = links.classList.toggle('open');
-        toggle.setAttribute('aria-expanded', open);
-        toggle.querySelector('i').className = open ? 'bi bi-x' : 'bi bi-list';
-      });
-    }
+    (function () {
+      const toggle = document.getElementById('navToggle');
+      const links = document.getElementById('navLinks');
+      if (toggle && links && !toggle.dataset.eddyBound) {
+        toggle.dataset.eddyBound = '1';
+        toggle.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          const open = links.classList.toggle('open');
+          toggle.setAttribute('aria-expanded', String(open));
+          const icon = toggle.querySelector('i');
+          if (icon) icon.className = open ? 'bi bi-x' : 'bi bi-list';
+        });
 
-    // Floating side quick menu toggle logic
-    const sideToggle = document.getElementById('sideMenuToggle');
-    const sideDropdown = document.getElementById('sideMenuDropdown');
-    if (sideToggle && sideDropdown) {
-      sideToggle.addEventListener('click', function(e){
-        e.stopPropagation();
-        sideDropdown.classList.toggle('show');
-      });
-      document.addEventListener('click', function(){
-        sideDropdown.classList.remove('show');
-      });
-    }
+        links.querySelectorAll('a').forEach(function (a) {
+          a.addEventListener('click', function () {
+            links.classList.remove('open');
+            toggle.setAttribute('aria-expanded', 'false');
+            const icon = toggle.querySelector('i');
+            if (icon) icon.className = 'bi bi-list';
+          });
+        });
+
+        document.addEventListener('click', function (e) {
+          if (!links.contains(e.target) && !toggle.contains(e.target)) {
+            links.classList.remove('open');
+            toggle.setAttribute('aria-expanded', 'false');
+            const icon = toggle.querySelector('i');
+            if (icon) icon.className = 'bi bi-list';
+          }
+        });
+      }
+
+      // Floating side quick menu toggle logic
+      const sideToggle = document.getElementById('sideMenuToggle');
+      const sideDropdown = document.getElementById('sideMenuDropdown');
+      if (sideToggle && sideDropdown && !sideToggle.dataset.eddyBound) {
+        sideToggle.dataset.eddyBound = '1';
+        sideToggle.addEventListener('click', function (e) {
+          e.stopPropagation();
+          sideDropdown.classList.toggle('show');
+        });
+        document.addEventListener('click', function () {
+          sideDropdown.classList.remove('show');
+        });
+      }
+    })();
   </script>
   {% block extra_js %}{% endblock %}
 </body>

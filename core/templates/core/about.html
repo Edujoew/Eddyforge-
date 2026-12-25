@@ -25,8 +25,8 @@
             <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:40px;text-align:center;position:relative;overflow:hidden;">
               <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--cyan),var(--gold));"></div>
               <div class="profile-logo-container">
-  <img src="{% static 'core/profile.jpg' %}" alt="Logo" class="profile-logo-img">
-</div>
+                <img src="{% static 'core/profile.jpg' %}" alt="Logo" class="profile-logo-img">
+              </div>
 
               <div style="font-family:var(--display);font-weight:800;font-size:1.4rem;color:#fff;" data-cms="profile.name">Johnny Edwards</div>
               <div style="font-family:var(--mono);font-size:.75rem;color:var(--cyan);letter-spacing:.1em;text-transform:uppercase;margin:8px 0 24px;">Full Stack Developer</div>
@@ -169,12 +169,14 @@
 
   </div><!-- end page-wrap -->
 {% endblock %}
-{% block extra_js %}
 
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
     // Animate skill bars
-    document.querySelectorAll('.skill-bar').forEach(el => {
-      const label = el.dataset.label;
-      const pct   = el.dataset.pct;
+    document.querySelectorAll(".skill-bar").forEach((el) => {
+      const label = el.dataset.label || "";
+      const pct = el.dataset.pct || "0";
       el.innerHTML = `
         <div class="skill-bar-wrap">
           <div class="skill-top">
@@ -184,16 +186,21 @@
           <div class="skill-track"><div class="skill-fill" data-pct="${pct}"></div></div>
         </div>`;
     });
+
     const fillObs = new IntersectionObserver((entries) => {
-      entries.forEach(e => {
+      entries.forEach((e) => {
         if (e.isIntersecting) {
-          e.target.querySelectorAll('.skill-fill').forEach(f => {
-            f.style.width = f.dataset.pct + '%';
+          e.target.querySelectorAll(".skill-fill").forEach((f) => {
+            requestAnimationFrame(() => {
+              f.style.width = `${f.dataset.pct}%`;
+            });
           });
           fillObs.unobserve(e.target);
         }
       });
     }, { threshold: 0.3 });
-    document.querySelectorAll('.tech-card').forEach(c => fillObs.observe(c));
-  
+
+    document.querySelectorAll(".tech-card").forEach((c) => fillObs.observe(c));
+  });
+</script>
 {% endblock %}
