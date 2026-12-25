@@ -165,13 +165,11 @@
 
     /* ===== NAVBAR ===== */
     .nav-wrap{
-      position:sticky; top:0; z-index:220;
+      position:sticky; top:0; z-index:300;
       display:flex; align-items:center; justify-content:space-between;
       padding:0 2rem;
       height:60px;
-      background:rgba(10,14,20,0.92);
-      backdrop-filter:blur(14px);
-      -webkit-backdrop-filter:blur(14px);
+      background:rgba(10,14,20,0.95);
       border-bottom:1px solid var(--border);
     }
 
@@ -247,21 +245,22 @@
         top:60px; left:0; right:0;
         max-height:calc(100vh - 60px);
         overflow-y:auto;
-        background:var(--bg-surface);
+        background:#111620;
         border-bottom:1px solid var(--border);
         flex-direction:column;
         align-items:flex-start;
         padding:1rem 1.5rem 1.4rem;
         gap:0.25rem;
         display:none !important;
-        z-index:250;
-        box-shadow:0 16px 36px rgba(0,0,0,0.65);
+        z-index:9999;
+        box-shadow:0 16px 36px rgba(0,0,0,0.75);
       }
       .nav-links.open{
         display:flex !important;
         opacity:1 !important;
         visibility:visible !important;
         transform:none !important;
+        pointer-events:auto !important;
       }
       .nav-links li{ width:100%; }
       .nav-links li a{
@@ -361,39 +360,6 @@
   <script src="{% static 'core/pages.js' %}"></script>
   <script>
     (function () {
-      const toggle = document.getElementById('navToggle');
-      const links = document.getElementById('navLinks');
-      if (toggle && links && !toggle.dataset.eddyBound) {
-        toggle.dataset.eddyBound = '1';
-        toggle.addEventListener('click', function (e) {
-          e.preventDefault();
-          e.stopPropagation();
-          const open = links.classList.toggle('open');
-          toggle.setAttribute('aria-expanded', String(open));
-          const icon = toggle.querySelector('i');
-          if (icon) icon.className = open ? 'bi bi-x' : 'bi bi-list';
-        });
-
-        links.querySelectorAll('a').forEach(function (a) {
-          a.addEventListener('click', function () {
-            links.classList.remove('open');
-            toggle.setAttribute('aria-expanded', 'false');
-            const icon = toggle.querySelector('i');
-            if (icon) icon.className = 'bi bi-list';
-          });
-        });
-
-        document.addEventListener('click', function (e) {
-          if (!links.contains(e.target) && !toggle.contains(e.target)) {
-            links.classList.remove('open');
-            toggle.setAttribute('aria-expanded', 'false');
-            const icon = toggle.querySelector('i');
-            if (icon) icon.className = 'bi bi-list';
-          }
-        });
-      }
-
-      // Floating side quick menu toggle logic
       const sideToggle = document.getElementById('sideMenuToggle');
       const sideDropdown = document.getElementById('sideMenuDropdown');
       if (sideToggle && sideDropdown && !sideToggle.dataset.eddyBound) {

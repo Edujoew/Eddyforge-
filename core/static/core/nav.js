@@ -3,34 +3,49 @@
 ══════════════════════════════════════ */
 
 window.addEventListener('DOMContentLoaded', () => {
-  
   // ── 1. NAV TOGGLE LOGIC ──
   const toggle = document.getElementById('navToggle');
   const links  = document.getElementById('navLinks');
-  
-  if (toggle && links) {
+
+  const setMenuState = (isOpen) => {
+    if (!toggle || !links) return;
+    links.classList.toggle('open', isOpen);
+    toggle.setAttribute('aria-expanded', String(isOpen));
+    const icon = toggle.querySelector('i');
+    if (icon) {
+      icon.className = isOpen ? 'bi bi-x' : 'bi bi-list';
+    }
+  };
+
+  if (toggle && links && !toggle.dataset.navBound) {
+    toggle.dataset.navBound = '1';
+
     // Toggle menu open/close
     toggle.addEventListener('click', (e) => {
-      e.stopPropagation(); 
-      const isOpen = links.classList.toggle('open');
-      toggle.setAttribute('aria-expanded', String(isOpen));
+      e.preventDefault();
+      e.stopPropagation();
+      const nextOpen = !links.classList.contains('open');
+      setMenuState(nextOpen);
     });
 
     // Close menu when clicking a link (important for mobile)
-    links.querySelectorAll('a').forEach(a => {
-      a.addEventListener('click', () => {
-        links.classList.remove('open');
-        toggle.setAttribute('aria-expanded', 'false');
-      });
+    links.querySelectorAll('a').forEach((a) => {
+      a.addEventListener('click', () => setMenuState(false));
     });
 
     // Close menu when clicking anywhere outside the menu
     document.addEventListener('click', (e) => {
       if (!links.contains(e.target) && !toggle.contains(e.target)) {
-        links.classList.remove('open');
-        toggle.setAttribute('aria-expanded', 'false');
+        setMenuState(false);
       }
     });
+
+    // Reset drawer if viewport widens past mobile breakpoint
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 900) {
+        setMenuState(false);
+      }
+    }, { passive: true });
   }
 
   // ── 2. SCROLL REVEAL ANIMATION ──
@@ -39,21 +54,19 @@ window.addEventListener('DOMContentLoaded', () => {
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e, i) => {
         if (e.isIntersecting) {
-          // Staggered appearance
           setTimeout(() => e.target.classList.add('visible'), i * 80);
           io.unobserve(e.target);
         }
       });
     }, { threshold: 0.1 });
-    
-    reveals.forEach(el => io.observe(el));
+
+    reveals.forEach((el) => io.observe(el));
   }
 
   // ── 3. NAV ACTIVE LINK STATE ──
-  // Checks the URL and highlights the current page link
   const currentPath = window.location.pathname;
-  
-  document.querySelectorAll('.nav-links a').forEach(a => {
+
+  document.querySelectorAll('.nav-links a').forEach((a) => {
     const linkPath = new URL(a.href).pathname;
     const isActive = linkPath === '/'
       ? currentPath === '/'
@@ -67,8 +80,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const nav = document.querySelector('.nav-wrap');
   if (nav) {
     window.addEventListener('scroll', () => {
-      // Adds 'scrolled' class after 40px of scrolling
       nav.classList.toggle('scrolled', window.scrollY > 40);
-    }, { passive: true }); // Better performance
+    }, { passive: true });
   }
 });
