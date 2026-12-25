@@ -1139,20 +1139,40 @@
 
   .nav-wrap,
   .hire-btn,
+  .side-quick-menu,
   footer,
   .resume-actions,
+  .no-print,
   .skip-link {
     display: none !important;
   }
 
+  html,
   body,
+  main,
   .resume-page,
+  .resume-container,
+  .resume-sheet,
   .page-hero,
   .resume-section,
+  .resume-card,
+  .skill-row,
   .resume-project {
+    display: block !important;
+    position: static !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
     color: #111 !important;
     background: #fff !important;
     box-shadow: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .skills-grid {
+    display: block !important;
   }
 
   .resume-page .page-hero {
@@ -1163,7 +1183,12 @@
   .resume-page h2,
   .resume-page h3,
   .resume-page p,
-  .resume-page a {
+  .resume-page a,
+  .resume-container h1,
+  .resume-container h2,
+  .resume-container h3,
+  .resume-container p,
+  .resume-container a {
     color: #111 !important;
   }
 
@@ -1172,13 +1197,18 @@
   }
 
   .resume-section,
+  .resume-card,
+  .skill-row,
   .resume-project {
     break-inside: avoid;
+    page-break-inside: avoid;
   }
 
-  .tag-list li {
+  .tag-list li,
+  .resume-tag {
     color: #111 !important;
     background: #f2f2f2 !important;
+    border-color: #cbd5e1 !important;
   }
 }
 

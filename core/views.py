@@ -143,6 +143,7 @@ def admin_page(request):
         },
     )
 
+
 def login(request):
     return redirect("core:portal_login")
 
@@ -376,21 +377,22 @@ def resume(request):
         ],
     }
 
-    resume_projects = Project.objects.filter(is_published=True)
+    resume_projects = list(Project.objects.filter(is_published=True).order_by("display_order", "-id"))
 
-    resume_pdf_setting = getattr(settings, "RESUME_PDF", None)
-    has_resume_pdf = False
-    resume_pdf_path = ""
+    raw_pdf = (getattr(settings, "RESUME_PDF", "resume.pdf") or "resume.pdf").strip()
+    pdf_parts = PurePosixPath(raw_pdf.replace("\\", "/").lstrip("/")).parts
+    if pdf_parts and pdf_parts[0] == "core":
+        pdf_parts = pdf_parts[1:]
+    safe_pdf_rel = PurePosixPath(*pdf_parts) if pdf_parts else PurePosixPath("resume.pdf")
 
-    if resume_pdf_setting:
-        resume_root = (settings.BASE_DIR / "core" / "static" / "core").resolve()
-        resume_file = (resume_root / resume_pdf_setting).resolve()
-        has_resume_pdf = bool(
-            resume_root in resume_file.parents
-            and resume_file.is_file()
-            and resume_file.suffix.lower() == ".pdf"
-        )
-        resume_pdf_path = "core/" + resume_pdf_setting.replace("\\", "/")
+    resume_root = (settings.BASE_DIR / "core" / "static" / "core").resolve()
+    resume_file = (resume_root / safe_pdf_rel).resolve()
+    has_resume_pdf = bool(
+        safe_pdf_rel.suffix.lower() == ".pdf"
+        and resume_file.is_file()
+        and (resume_file.parent == resume_root or resume_root in resume_file.parents)
+    )
+    resume_pdf_path = f"core/{safe_pdf_rel.as_posix()}" if has_resume_pdf else ""
 
     return render(
         request,

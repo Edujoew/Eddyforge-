@@ -67,7 +67,12 @@ window.addEventListener('DOMContentLoaded', () => {
   const currentPath = window.location.pathname;
 
   document.querySelectorAll('.nav-links a').forEach((a) => {
-    const linkPath = new URL(a.href).pathname;
+    let linkPath = '';
+    try {
+      linkPath = new URL(a.href, window.location.origin).pathname;
+    } catch {
+      return;
+    }
     const isActive = linkPath === '/'
       ? currentPath === '/'
       : currentPath === linkPath || currentPath.startsWith(linkPath);
